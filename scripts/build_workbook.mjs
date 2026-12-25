@@ -12,9 +12,9 @@ const BLUE = { name: 'Arial', size: 10, color: { argb: 'FF0000FF' } }, BLK = { n
 const head = (ws, row, vals) => { const r = ws.getRow(row); vals.forEach((v, i) => { const c = r.getCell(i + 1); c.value = v; c.font = B; c.alignment = { wrapText: true, vertical: 'bottom', horizontal: i ? 'right' : 'left' }; c.border = { bottom: { style: 'thin' } }; }); };
 const L = n => { let s = ''; while (n) { s = String.fromCharCode(65 + (n - 1) % 26) + s; n = Math.floor((n - 1) / 26); } return s; };
 const day = s => new Date(s + 'T00:00:00Z');
-const wsC = wb.addWorksheet('Correlation'), wsQ = wb.addWorksheet('Quarterly', { views: [{ state: 'frozen', xSplit: 1, ySplit: 4 }] }), wsD = wb.addWorksheet('Daily', { views: [{ state: 'frozen', xSplit: 1, ySplit: 4 }] });
+const wsC = wb.addWorksheet('Correlation'), wsQ = wb.addWorksheet('Quarterly', { views: [{ state: 'frozen', xSplit: 1, ySplit: 4 }] }), wsM = wb.addWorksheet('Monthly', { views: [{ state: 'frozen', xSplit: 1, ySplit: 4 }] }), wsD = wb.addWorksheet('Daily', { views: [{ state: 'frozen', xSplit: 1, ySplit: 4 }] });
 const wsP = wb.addWorksheet('All packages', { views: [{ state: 'frozen', xSplit: 2, ySplit: 4 }] }), wsN = wb.addWorksheet('Notes');
-for (const w of [wsC, wsQ, wsD, wsP, wsN]) w.views = [{ ...(w.views[0] ?? {}), showGridLines: false }];
+for (const w of [wsC, wsQ, wsM, wsD, wsP, wsN]) w.views = [{ ...(w.views[0] ?? {}), showGridLines: false }];
 const title = (ws, t, s) => { ws.getCell('A1').value = t; ws.getCell('A1').font = { ...B, size: 13 }; ws.getCell('A2').value = s; ws.getCell('A2').font = { ...BLK, color: { argb: 'FF666666' } }; };
 
 // Daily: raw downloads for the core packages. Columns B-H npm, I npm total, J npm registry, K-M PyPI, N PyPI total, O PyPI registry.
@@ -74,6 +74,17 @@ for (const q of Q) {
 }
 wsQ.getColumn(1).width = 10; for (let c = 2; c <= 37; c++) wsQ.getColumn(c).width = 12.5;
 
+// Monthly: average downloads per day for the two APM tracing packages. Feeds the dd-trace vs ddtrace chart.
+title(wsM, 'dd-trace (npm) and ddtrace (PyPI), average downloads per day by month', 'Formulas on the Daily sheet. Starts August 2018 because PyPI under-counted before then. December 2026 runs through the 23rd.');
+head(wsM, 4, ['Month', 'dd-trace (npm)', 'ddtrace (PyPI)', 'dd-trace YoY', 'ddtrace YoY']);
+const months = [...new Set(days.filter(d => d >= '2018-08-01').map(d => d.slice(0, 7)))];
+months.forEach((mo, i) => {
+  const n = 5 + i, set = (c, v, f, fmt) => { const x = wsM.getCell(`${c}${n}`); x.value = v; x.font = f; x.numFmt = fmt; };
+  set('A', day(mo + '-01'), B, 'mmm yyyy'); wsM.getCell(`A${n}`).alignment = { horizontal: 'left' };
+  for (const [c, src] of [['B', 'B'], ['C', 'L']]) set(c, { formula: `AVERAGEIFS(${D(src)},${D('A')},">="&$A${n},${D('A')},"<="&EOMONTH($A${n},0))` }, GRN, '#,##0');
+  if (i >= 12) for (const [c, src] of [['D', 'B'], ['E', 'C']]) set(c, { formula: `${src}${n}/${src}${n - 12}-1` }, BLK, '0.0%;(0.0%)');
+});
+for (let i = 1; i <= 5; i++) wsM.getColumn(i).width = i === 1 ? 12 : 16;
 // Correlation: live CORREL formulas over the Quarterly sheet.
 title(wsC, 'Do Datadog package downloads track revenue?', 'Correlations are live formulas on the Quarterly sheet: +1 = move together, 0 = no relationship. Growth uses logs so launch-era spikes do not dominate.');
 const LAGS = [-2, -1, 0, 1, 2, 3, 4], END = '2026Q3', LASTX = '2026Q4';

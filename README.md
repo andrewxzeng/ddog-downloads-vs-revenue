@@ -60,7 +60,7 @@ Check each source's terms before republishing the raw data.
 
 ## Files
 
-- `DDOG_downloads_vs_revenue.xlsx`: the results. Tabs: Correlation, Charts, Quarterly, Daily, All packages, Notes.
+- `DDOG_downloads_vs_revenue.xlsx`: the results. Tabs: Correlation, Charts, Quarterly, Monthly (`dd-trace` and `ddtrace`), Daily, All packages, Notes.
 - `data/`: raw daily downloads and quarterly revenue.
 - `scripts/`: the code that downloads the data and builds the workbook.
 
