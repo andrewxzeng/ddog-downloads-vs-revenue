@@ -64,6 +64,12 @@ Check each source's terms before republishing the raw data.
 - `data/`: raw daily downloads and quarterly revenue.
 - `scripts/`: the code that downloads the data and builds the workbook.
 
+## GitHub star tracker
+
+`scripts/track_stars.mjs` records star counts for 18 repos in `data/github_stars.csv`: open-source Datadog alternatives, AI monitoring tools, larger benchmarks, and Datadog's own repos. History starts December 25, 2026. A weekly GitHub Actions job adds a new set of rows every Monday; start one by hand from the Actions tab. Compare tools on `new_since_last`, not the total.
+
+Stars measure developer interest, not usage or revenue, and can be inflated by news or fake accounts. No link to DDOG's results has been tested.
+
 ## Rerunning it
 
 Needs Node.js 22 or later. The last step also needs Windows with Excel. Run these from the main folder:
